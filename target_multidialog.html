@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Mục tiêu Fuzzing - Nhiều Dialog (SCEditor v2.1.3)</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/sceditor/2.1.3/themes/default.min.css" />
+    <style>
+        body { font-family: sans-serif; margin: 2em; }
+       .sceditor-dialog { 
+            display: none; 
+            position: fixed; 
+            top: 50%; left: 50%; 
+            transform: translate(-50%, -50%); 
+            border: 1px solid #333; 
+            padding: 2em; 
+            background: #f0f0f0; 
+            z-index: 1000;
+        }
+       .sceditor-dialog div { margin-bottom: 1em; }
+       .sceditor-dialog label { display: inline-block; width: 100px; }
+    </style>
+</head>
+<body>
+    <h1>Kiểm thử Quét nhiều Dialog (Phiên bản v2 dễ bị tổn thương)</h1>
+    
+    <textarea id="editor" style="height:250px; width:600px;"></textarea>
+    <br>
+    
+    <button id="openLinkBtn" class="dialog-opener">Chèn liên kết...</button>
+    <button id="openImageBtn" class="dialog-opener">Chèn hình ảnh...</button>
+
+    <div id="linkDialog" class="sceditor-dialog">
+        <div unselectable="on">
+            <label for="link_url">URL:</label>
+            <input type="text" id="link_url">
+        </div>
+        <div unselectable="on">
+            <label for="link_des">Description:</label>
+            <input type="text" id="link_des">
+        </div>
+        <div unselectable="on">
+            <input type="button" class="button" value="Insert">
+        </div>
+    </div>
+    
+    <div id="imageDialog" class="sceditor-dialog">
+        <div unselectable="on">
+            <label for="img_src">Source:</label>
+            <input type="text" id="img_src" placeholder="https://">
+        </div>
+        <div unselectable="on">
+            <label for="img_alt">Alt Text:</label>
+            <input type="text" id="img_alt">
+        </div>
+        <div unselectable="on">
+            <input type="button" class="button" value="Insert">
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sceditor/2.1.3/sceditor.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sceditor/2.1.3/formats/xhtml.js"></script>
+    <script>
+        var textarea = document.getElementById('editor');
+        sceditor.create(textarea, {
+            format: 'xhtml',
+            style: 'https://cdnjs.cloudflare.com/ajax/libs/sceditor/2.1.3/themes/content/default.min.css'
+        });
+        
+        const linkDialog = document.getElementById('linkDialog');
+        const imageDialog = document.getElementById('imageDialog');
+
+        // Logic cho Dialog 1
+        document.getElementById('openLinkBtn').addEventListener('click', () => { linkDialog.style.display = 'block'; });
+        linkDialog.querySelector('input[value="Insert"]').addEventListener('click', function() {
+            const url = document.getElementById('link_url').value;
+            const description = document.getElementById('link_des').value;
+            // LỖ HỔNG ở 'description'
+            const linkHtml = '<a href="' + encodeURI(url) + '">' + description + '</a>';
+            sceditor.instance(textarea).insert(linkHtml, null, false);
+            linkDialog.style.display = 'none';
+        });
+
+        // Logic cho Dialog 2
+        document.getElementById('openImageBtn').addEventListener('click', () => { imageDialog.style.display = 'block'; });
+        imageDialog.querySelector('input[value="Insert"]').addEventListener('click', function() {
+            const src = document.getElementById('img_src').value;
+            const alt_text = document.getElementById('img_alt').value;
+            // LỖ HỔNG ở 'alt_text'
+            const imgHtml = '<img src="' + encodeURI(src) + '" alt="' + alt_text + '">';
+            sceditor.instance(textarea).insert(imgHtml, null, false);
+            imageDialog.style.display = 'none';
+        });
+    </script>
+</body>
+</html>
